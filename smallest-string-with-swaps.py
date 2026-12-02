@@ -1,33 +1,42 @@
 class Solution:
     def smallestStringWithSwaps(self, s: str, pairs: list[list[int]]) -> str:
         n = len(s)
-        letters_groups = { i: [s[i]] for i in range(n) }
         parents = list(range(n))
+        sizes = [1] * n
 
 
-        def get_parent(start: int):
+        def get_parent(start: int) -> int:
             result = start
             while parents[result] != result:
                 result = parents[result]
 
-            parents[start] = result
+            while parents[start] != result:
+                parents[start], start = result, parents[start]
+
             return result
 
 
+        letters_groups = { i: [s[i]] for i in range(n) }
         for a, b in pairs:
-            a, b = min(a, b), max(a, b)
-            parent_a = get_parent(a)
-            parent_b = get_parent(b)
+            parent_a, parent_b = get_parent(a), get_parent(b)
 
-            if parent_a != parent_b:
-                letters_groups[parent_a] += letters_groups[parent_b]
-                parents[parent_b] = parent_a
-                del letters_groups[parent_b]
+            if parent_a == parent_b:
+                continue
 
-        for letters_group in letters_groups.values():
-            letters_group.sort(reverse=True)
+            if sizes[parent_a] < sizes[parent_b]:
+                parent_a, parent_b = parent_b, parent_a
 
-        return ''.join(
-            letters_groups[get_parent(index)].pop()
-            for index in parents
-        )
+            parents[parent_b] = parent_a
+            sizes[parent_b] += sizes[parent_a]
+
+        groups = defaultdict(list)
+        for i in range(n):
+            groups[get_parent(i)].append(i)
+
+        result = [None] * n
+        for group in groups.values():
+            letters = sorted(s[i] for i in group)
+            for index, letter in zip(group, letters):
+                result[index] = letter
+
+        return ''.join(result)
