@@ -6,12 +6,12 @@ class Solution:
 
 
         def get_parent(start: int):
-            index = start
-            while parents[index] != index:
-                index = parents[index]
+            result = start
+            while parents[result] != result:
+                result = parents[result]
 
-            parents[start] = index
-            return index
+            parents[start] = result
+            return result
 
 
         for a, b in pairs:
@@ -27,8 +27,7 @@ class Solution:
         for letters_group in letters_groups.values():
             letters_group.sort(reverse=True)
 
-        result = []
-        for index in parents:
-            result.append(letters_groups[get_parent(index)].pop())
-
-        return ''.join(result)
+        return ''.join(
+            letters_groups[get_parent(index)].pop()
+            for index in parents
+        )
