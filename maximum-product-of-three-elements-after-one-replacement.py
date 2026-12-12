@@ -1,6 +1,5 @@
 class Solution:
     def maxProduct(self, nums: List[int]) -> int:
-        tmp = list(map(abs, nums))
-        tmp.sort(reverse=True)
+        nums.sort(key=abs, reverse=True)
 
-        return tmp[0] * tmp[1] * 10**5
+        return abs(nums[0] * nums[1]) * 100_000
