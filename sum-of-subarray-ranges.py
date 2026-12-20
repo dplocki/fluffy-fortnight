@@ -1,16 +1,24 @@
 class Solution:
     def subArrayRanges(self, nums: list[int]) -> int:
-        n = len(nums)
-        result = 0
+        n, result = len(nums), 0 
+        stack = []
         
-        for start in range(n - 1):
-            mininum = nums[start]
-            maximum = nums[start]
+        for right in range(n + 1):
+            while stack and (right == n or nums[stack[-1]] >= nums[right]):
+                prev = stack.pop()
+                left = -1 if not stack else stack[-1]
+                result -= nums[prev] * (prev - left) * (right - prev)
 
-            for i in range(start, n):
-                mininum = min(mininum, nums[i])
-                maximum = max(maximum, nums[i])
+            stack.append(right)
 
-                result += maximum - mininum
+        stack = []
 
+        for right in range(n + 1):
+            while stack and (right == n or nums[stack[-1]] <= nums[right]):
+                prev = stack.pop()
+                left = -1 if not stack else stack[-1]
+                result += nums[prev] * (prev - left) * (right - prev)
+
+            stack.append(right)
+        
         return result
